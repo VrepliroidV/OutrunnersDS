@@ -37,6 +37,16 @@ Este repositório **não tem a ROM do jogo** e nenhum dado tirado dela. Você pr
 
 Outra opção: use o `.nds` sem ROM e coloque a ROM no cartão SD como `outrunners.bin` (ou `.smd`, `.md`, `.gen`), na raiz, em `roms/` ou em `roms/md/`.
 
+## Termos de uso
+
+- Este port é distribuído para uso pessoal: cada pessoa monta o próprio `.nds` com a própria ROM.
+- **Não é permitido modificá-lo**, distribuir versões alteradas nem reaproveitar o conteúdo dele (código, gráficos, sons, telas) em outros projetos **sem permissão** do autor, Repliroid do Futuro.
+- **Não é permitido vender**, de nenhuma forma (arquivos `.nds`, flashcarts com o jogo, cartuchos repro, coletâneas).
+- Não compartilhe o `.nds` com a ROM dentro.
+- Para divulgar, compartilhe o link desta página em vez de reenviar os arquivos.
+- Quer fazer algo baseado nele? Peça permissão antes.
+- Os componentes de terceiros (lista em "Créditos e licenças") continuam com as licenças deles.
+
 ## Como compilar
 
 O projeto usa o [BlocksDS](https://blocksds.skylyrac.net/) e o `arm-none-eabi-gcc` do Wonderful Toolchain.
@@ -88,3 +98,13 @@ Por causa da licença do YM2612 (a do PicoDrive/MAME), o projeto não pode ser v
 **OutRunners DS** is a native Nintendo DS port of OutRunners (Sega Mega Drive / Genesis, SEGA 1994) by Repliroid do Futuro (Gabriel Calmon). Instead of the split screen, each car gets its own DS screen: player 1 on top, the computer's car at the bottom.
 
 The game's ROM is **not included**. Open the [OutRunners DS builder](https://vrepliroidv.github.io/OutrunnersDS/montador.html) (or this repository's `montador.html`) in a browser and pick your own OutRunners ROM. It is only read locally. The page then gives you the `.nds` to play on a DS/DSi flashcart or in an emulator. To build from source, see "Como compilar" above (BlocksDS + arm-none-eabi-gcc). Third-party components and licences are listed above.
+
+### Terms of use
+
+- This port is shared for personal use: everyone builds their own `.nds` with their own ROM.
+- **Do not modify it**, redistribute modified versions or reuse its content (code, graphics, sounds, screens) in other projects **without permission** from the author, Repliroid do Futuro.
+- **Do not sell it** in any form (`.nds` files, flashcarts with the game, repro carts, bundles).
+- Do not share the `.nds` with the ROM inside.
+- To share it, please link to this page instead of re-uploading the files.
+- Want to make something based on it? Ask first.
+- The third-party components (listed above) keep their own licences.
