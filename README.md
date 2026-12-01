@@ -1,5 +1,7 @@
 # OutRunners DS
 
+<p align="center"><img src="docs/titulo.jpg" alt="OutRunners DS: tela de título nas duas telas do DS" width="360"></p>
+
 Port nativo de **OutRunners** (Mega Drive, SEGA 1994) para o **Nintendo DS**, feito por **Repliroid do Futuro** (Gabriel Calmon).
 
 No Mega Drive o jogo divide a tela entre os dois carros. Aqui cada carro tem a sua tela do DS:
