@@ -3601,11 +3601,28 @@ static void build_sprites(int s)
             logo_x0_pub[wb][s] = (u8)(x0 < 1 ? 1 : x0); logo_y1_pub[wb][s] = (u8)(VIEW_H - 2);
         } else lgo_x1 = -999;
     }
+#ifndef NO_SPR_MASK
+    /* the MD's sprite masking (a sprite at x 0 after another on its lines hides the later ones there):
+       the gearbox screen hides the crowd under the dropping boards that way (the boards are plane A
+       below the sprites); on the DS, whose boards are taller and come down at their own place, the
+       sprites the MD masks are hidden on the lines the DS's boards cover (and shown below them) */
+    static u8 mk_seen[256], mk_on[256];
+    const int mk_use = mode == MODE_MENU && box_on[s];
+    if (mk_use) { memset(mk_seen, 0, sizeof(mk_seen)); memset(mk_on, 0, sizeof(mk_on)); }
+#endif
     for (int i = 0; i < 80; i++) {
         const u8 *e = &v[sat + link * 8];
         int y = (rd16(e) & 0x3FF) - 128, sz = e[2]; int nl = e[3] & 0x7F;
         u16 at = rd16(e + 4); int x = (rd16(e + 6) & 0x1FF) - 128;
         int w = ((sz >> 2) & 3) + 1, h = (sz & 3) + 1;
+#ifndef NO_SPR_MASK
+        int behind = 0;
+        if (mk_use) {
+            int l0 = y < 0 ? 0 : y, l1 = y + h * 8 > 256 ? 256 : y + h * 8;
+            if (x == -128) { for (int l = l0; l < l1; l++) if (mk_seen[l]) mk_on[l] = 1; }
+            else for (int l = l0; l < l1; l++) { behind |= mk_on[l]; mk_seen[l] = 1; }
+        }
+#endif
         int view = md.sat_view[link] != 0xFF ? md.sat_view[link] : (y >= 104);
         int belongs = s ? view == 1 : view == 0;
         int W = w == 3 ? 4 : w, Hh = h == 3 ? 4 : h;
@@ -3650,6 +3667,15 @@ static void build_sprites(int s)
                         if (c < w && r < h) memcpy(dst, fz >= 0 ? tz[s].tl[fz][c * h + r] : conv[(t0 + c * h + r) & 0x7FF], 32);
                         else memset(dst, 0, 32);
                     }
+#ifndef NO_SPR_MASK
+                if (behind)                     /* its pixel rows on the DS's board lines: cleared (flipped: the hardware flips the rows) */
+                    for (int q = 0; q < Hh * 8; q++) {
+                        int d = dy + q;
+                        if (d < 0 || d >= VIEW_H || box_ld[s][d] < 0) continue;
+                        int sr = (at & 0x1000) ? Hh * 8 - 1 - q : q;
+                        for (int c = 0; c < W; c++) memset(objvram + (tilepos + (sr >> 3) * W + c) * 32 + (sr & 7) * 4, 0, 4);
+                    }
+#endif
                 const u8 *ss = obj_shape_size[W][Hh];
                 u16 a0 = (u16)((dy & 0xFF) | (ss[0] << 14));
                 /* a sign rising out at the top goes on, solid, through the DS's taller screen (the MD
