@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montador OutRunners DS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arcade e direto, como a tela de "pressione start" de uma garagem de corrida.
+   IDEA: o próprio aparelho de duas telas é a ferramenta; a pista corre na tela de cima.
+   PICTURE: duas telas empilhadas; em cima a estrada com zebras em perspectiva, embaixo o botão.
+   COLOUR and TYPE: céu azul chapado, asfalto grafite, zebra vermelha e branca; Racing Sans One + Barlow.
+   LAYOUT: faixa de céu com título, aparelho centralizado sobre o asfalto, notas numa faixa clara. */
+:root{color-scheme:light dark;
+ --sky:light-dark(#1d7ee0,#0f4f9a);--sky-ink:#fff;
+ --asph:light-dark(#2c2e35,#16171c);--bg:light-dark(#ffffff,#0f1014);--ink:light-dark(#16181d,#e9ebf0);
+ --mute:light-dark(#5a5f6b,#9aa0ad);--line:light-dark(#e3e5ea,#262830);--red:#e3262b;--ok:light-dark(#1b8a4b,#4fd18a);--warn:light-dark(#b25d00,#ffb357)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+h1,h2{font-family:"Racing Sans One",Barlow,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:28px;margin-bottom:12px}
+.sky{background:var(--sky);color:var(--sky-ink);text-align:center;padding-bottom:150px}
+.sky p{max-width:34em;margin:12px auto 0;font-size:17px;opacity:.95}
+.road{background:var(--asph);padding:0 16px 40px;position:relative}
+.road::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--red) 0 40px,#fff 40px 80px)}
+.dev{position:relative;width:min(100%,430px);margin:-130px auto 0;background:#22242b;border-radius:22px;padding:16px 16px 18px;
+ box-shadow:0 2px 0 #3a3d46 inset,0 24px 50px rgba(0,0,0,.45)}
+.scr{position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#000;border:3px solid #111}
+.hinge{height:20px;margin:10px -16px;background:linear-gradient(#17181d,#2b2e36 50%,#17181d)}
+#roadsvg{position:absolute;inset:0;width:100%;height:100%}
+.title{position:absolute;left:0;right:0;top:9%;text-align:center;font:400 clamp(26px,8vw,38px)/1 "Racing Sans One",sans-serif;color:#fff;text-shadow:0 3px 0 #0b3c75}
+.panel{position:absolute;inset:8%;background:rgba(12,14,20,.88);color:#eef0f4;border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.4;overflow:auto}
+.panel b{display:block;font-size:17px;margin-bottom:6px}
+.panel ul{list-style:none;margin:0;padding:0}.panel li{padding:3px 0 3px 22px;position:relative}
+.panel li::before{content:"";position:absolute;left:2px;top:9px;width:10px;height:10px;border-radius:50%;background:#4fd18a}
+.panel li.no::before{background:#ffb357}.panel .err{color:#ff8f8f}
+.panel .fn{color:#9fc6ff;overflow-wrap:anywhere}
+#bot{background:light-dark(#f2f4f7,#1c1e25);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:14px}
+#bot.drop{outline:3px dashed var(--sky);outline-offset:-10px}
+label.pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:16px}
+label.pick:focus-within{outline:3px solid var(--sky);outline-offset:-6px}
+.big{font-size:21px;font-weight:700;line-height:1.2}.small{font-size:14px;color:var(--mute)}
+.btn{font:700 19px/1.1 Barlow,sans-serif;min-height:52px;padding:12px 22px;border-radius:12px;border:0;background:var(--red);color:#fff;cursor:pointer;
+ box-shadow:0 4px 0 #9c1418;width:min(100%,290px)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #9c1418}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.link{font:600 15px Barlow,sans-serif;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;cursor:pointer;padding:0 12px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.priv{color:#c9cdd6;text-align:center;font-size:14px;max-width:30em;margin:18px auto 0}
+.notes{max-width:1000px;margin:0 auto}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-bottom:36px}
+.cols h3{font-size:18px;margin:0 0 6px}.cols p{margin:0;color:var(--mute)}
+.keys{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 36px;padding:0;list-style:none}
+.keys li{border:1px solid var(--line);border-radius:10px;padding:8px 12px;white-space:nowrap}
+.keys b{font-weight:700}
+.todo{margin:0;padding-left:20px;color:var(--mute)}.todo li{margin:4px 0}
+.lic{color:var(--mute);font-size:13px;margin-top:18px}.lic summary{cursor:pointer}.lic pre{white-space:pre-wrap;font-size:11px;line-height:1.4;margin:10px 0}
+.ver{margin-top:28px;font-size:13px;color:var(--mute)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:400px){.dev{padding:12px 12px 14px;border-radius:18px}.hinge{margin:8px -12px}.panel{inset:5%;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band sky">
+ <h1>Montador do OutRunners DS</h1>
+ <p>Coloca a sua ROM do OutRunners (Mega Drive, versão japonesa) dentro do .nds. Assim o port abre no DraStic, no flashcart ou no DSi sem precisar da ROM solta no cartão SD.</p>
+</header>
+
+<main class="road">
+ <div class="dev">
+  <div class="scr" id="top">
+   <svg id="roadsvg" viewBox="0 0 256 192" preserveAspectRatio="none" aria-hidden="true"></svg>
+   <div class="title" id="logo">OutRunners DS</div>
+   <div class="panel" id="panel" hidden></div>
+  </div>
+  <div class="hinge"></div>
+  <div class="scr" id="bot"></div>
+ </div>
+ <p class="priv">A ROM não vem nesta página: você usa a sua. A montagem é feita aqui mesmo, no seu navegador.</p>
+</main>
+
+<section class="band notes">
+ <h2>Como usar o arquivo</h2>
+ <div class="cols">
+  <div><h3>DraStic</h3><p>Abra o <b>OutRunners DS.zip</b> como qualquer jogo. Se o seu DraStic não abrir .zip, extraia o .nds antes. O port roda em modo DS, que é o que o DraStic emula.</p></div>
+  <div><h3>DS Lite com flashcart</h3><p>Extraia o <b>OutRunners DS.nds</b> e copie para o cartão. Com a ROM dentro do .nds, não precisa mais do outrunners.smd na raiz.</p></div>
+  <div><h3>melonDS</h3><p>Use o modo DS. No modo DSi, o menu do DSi recusa homebrew, a não ser com a opção de boot direto ligada.</p></div>
+ </div>
+ <h2>Controles</h2>
+ <ul class="keys">
+  <li><b>B</b> do DS = B do Mega Drive</li><li><b>A</b> = C</li><li><b>Y</b> = A (na corrida, troca a música)</li><li><b>Start</b> = Start</li><li><b>Direcional</b> = direcional</li>
+ </ul>
+ <h2>Som</h2>
+ <p>Música e efeitos: o processador de som do DS roda o próprio programa de som do jogo (Z80), o chip FM (YM2612), as amostras digitais e o PSG, tudo misturado junto, no mesmo tempo. A saída do som agora é de 17,8 kHz (era 10,6 kHz). Os canais FM de timbre brilhante, como as guitarras da música da escolha do carro, são calculados na taxa do próprio chip (53 kHz) e passam por um filtro passa-baixa antes de descer para a taxa de saída, para que os agudos não voltem como chiado. Os canais de timbre suave, como o baixo, são calculados uma vez por amostra. Se o processador do som ficar sem folga, os canais menos brilhantes passam a ser calculados uma vez por amostra, um de cada vez. O chip FM usa a lógica de registros e envelopes do PicoDrive (notaz e colaboradores, licença não comercial do MAME) e o Z80 usa o núcleo de superzazu (licença MIT).</p>
+ <h2>Músicas</h2>
+ <p>Na corrida, o Y troca a música: SPEED KING, PICTURE THE RIVERS, BLOW YOUR COOL, SONIC CONTROL, LOOKING FOR THE RAINBOW, ADVENTURE, SPLASH WAVE, MAGICAL SOUND SHOWER, PASSING BREEZE, LAST WAVE, MEGA RADIO STATION e agora também JINGLE BELL. No jogo original ela era secreta: só tocava com os dois jogadores apertando o botão de música juntos. Ela também aparece sempre na lista de músicas das opções (SOUND, BGM). No original, numa corrida contra o computador, o botão de música do jogador 1 não fazia nada; agora funciona, e a MEGA RADIO STATION (a música da área por onde o carro passa) segue a área do jogador 1.</p>
+ <h2>Créditos</h2>
+ <p>Port para o DS: Repliroid do Futuro (Gabriel Calmon). O crédito aparece também no jogo, no começo dos créditos finais, com letras no estilo das do jogo, desenhadas a partir da fonte Liberation Serif (licença SIL Open Font License).</p>
+ <h2>Ainda falta</h2>
+ <ul class="todo">
+  <li>Velocidade: a corrida, a abertura e as telas de escolha do carro e do câmbio ficam em 100% nos testes.</li>
+  <li>Largura dos menus: a imagem do Mega Drive tem 320 pixels e a do DS 256. A apresentação dos carros foi reorganizada para caber, mas outras telas ainda podem cortar um pouco nos lados.</li>
+  <li>Jogador 2 (por enquanto a tela de baixo mostra a visão da CPU).</li>
+ </ul>
+ <p class="ver">OutRunners DS, versão de teste 55 (30/11/2026). Também funciona com a ROM no cartão SD, como a versão anterior.</p>
+ <details class="lic"><summary>Licenças do código de som</summary>
+  <pre>YM2612 (arm7/source/ym2612.arm.c, ym_kern.s), from PicoDrive:
+(C) notaz, 2006; (C) irixxxx, 2020-2023
+based on fm.c from MAME: Copyright (C) 2001, 2002, 2003 Jarek Burczynski; Copyright (C) 1998 Tatsuyuki Satoh
+This work is licensed under the terms of MAME license:
+
+ Redistribution and use of this code or any derivative works are permitted
+ provided that the following conditions are met:
+
+ * Redistributions may not be sold, nor may they be used in a commercial
+ product or activity.
+
+ * Redistributions that are modified from the original source must include the
+ complete source code, including the source code for all components used by a
+ binary built from the modified sources. However, as a special exception, the
+ source code distributed need not include anything that is normally distributed
+ (in either source or binary form) with the major components (compiler, kernel,
+ and so on) of the operating system on which the executable runs, unless that
+ component itself accompanies the executable.
+
+ * Redistributions must reproduce the above copyright notice, this list of
+ conditions and the following disclaimer in the documentation and/or other
+ materials provided with the distribution.
+
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.</pre>
+  <pre>Z80 (arm7/source/z80.arm.c, z80_ed.arm.c, z80.h), from superzazu/z80:
+
+MIT License
+
+Copyright (c) 2019 Nicolas Allemand
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+ </details>
+</section>
+
+<input type="file" id="file" accept=".smd,.bin,.md,.gen,.zip">
+
+<script>
+/*__CORE__*/
+</script>
+<script>
+{
+const BASE = { pre: "/*__PRE__*/", suf: "/*__SUF__*/", off: /*__OFF__*/0, len: /*__LEN__*/0, total: /*__TOTAL__*/0 };
+const OUT_NAME = 'OutRunners DS';
+const $ = id => document.getElementById(id);
+const top = $('top'), bot = $('bot'), panel = $('panel'), logo = $('logo'), file = $('file');
+let prep = null, romName = '', busy = false;
+
+const dlPromise = (window.claude && typeof window.claude.use === 'function')
+  ? window.claude.use('downloads').catch(() => null) : null;
+
+function b64(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function baseNds() { const d = new Uint8Array(BASE.total); d.set(b64(BASE.pre), 0); d.set(b64(BASE.suf), BASE.off + BASE.len); return d; }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function showPanel(title, lines, opts = {}) {
+  panel.replaceChildren(); logo.hidden = true; panel.hidden = false;
+  panel.append(el('b', opts.err ? 'err' : '', title));
+  if (opts.file) panel.append(el('div', 'fn', opts.file));
+  if (lines && lines.length) { const ul = el('ul'); for (const l of lines) { const li = el('li', l.ok ? '' : 'no', l.text); ul.append(li); } panel.append(ul); }
+  if (opts.note) panel.append(el('p', '', opts.note));
+}
+function hidePanel() { panel.hidden = true; logo.hidden = false; }
+
+function botPick() {
+  bot.replaceChildren();
+  const lab = el('label', 'pick'); lab.htmlFor = 'file';
+  lab.append(el('span', 'big', 'Toque para escolher a ROM'), el('span', 'small', '.smd, .bin, .md, .gen ou .zip'), el('span', 'small', 'ou arraste o arquivo para cá'));
+  lab.tabIndex = 0; lab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+  bot.append(lab);
+}
+function botButtons(main, onMain) {
+  bot.replaceChildren();
+  if (main) { const b = el('button', 'btn', main); b.type = 'button'; b.addEventListener('click', onMain); bot.append(b); }
+  const c = el('button', 'link', 'Trocar ROM'); c.type = 'button'; c.addEventListener('click', () => file.click()); bot.append(c);
+}
+
+async function takeFile(f) {
+  if (!f || busy) return;
+  busy = true; romName = f.name;
+  showPanel('Lendo a ROM…', [], { file: f.name }); bot.replaceChildren(el('span', 'big', 'Lendo…'));
+  try {
+    let data = new Uint8Array(await f.arrayBuffer());
+    if (data[0] === 0x50 && data[1] === 0x4B) { const z = await romFromZip(data); data = z.data; romName = f.name + ' → ' + z.name; }
+    prep = prepareRom(data);
+    if (prep.fatal) {
+      showPanel('Não deu para usar este arquivo', prep.checks, { err: true, file: romName, note: prep.fatal });
+      prep = null; botButtons(null);
+    } else if (!prep.serialOk) {
+      showPanel('ROM diferente da esperada', prep.checks, { file: romName, note: 'O port foi feito para a versão japonesa (G-4119). Outra versão provavelmente não funciona direito.' });
+      botButtons('Gerar mesmo assim', generate);
+    } else {
+      showPanel('ROM conferida', [{ ok: true, text: 'Formato: ' + prep.format }, ...prep.checks], { file: romName });
+      botButtons('Gerar ' + OUT_NAME, generate);
+    }
+  } catch (e) {
+    prep = null;
+    showPanel('Não deu para ler o arquivo', [], { err: true, file: f.name, note: String(e && e.message || e) });
+    botButtons(null);
+  }
+  busy = false;
+}
+
+async function generate() {
+  if (!prep || busy) return;
+  busy = true;
+  try {
+    const nds = buildNds(baseNds(), BASE.off, BASE.len, prep.bin);
+    const dl = dlPromise ? await dlPromise : null;
+    if (dl) {
+      await dl.save({ filename: OUT_NAME + '.zip', data: zipStore(OUT_NAME + '.nds', nds) });
+      showPanel('Pronto!', [{ ok: true, text: 'Salvo como ' + OUT_NAME + '.zip' }],
+        { note: 'Dentro do zip está o ' + OUT_NAME + '.nds, já com a sua ROM.' });
+    } else {
+      const url = URL.createObjectURL(new Blob([nds], { type: 'application/octet-stream' }));
+      const a = el('a'); a.href = url; a.download = OUT_NAME + '.nds'; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      showPanel('Pronto!', [{ ok: true, text: 'Salvo como ' + OUT_NAME + '.nds' }], { note: 'Se o download não começou, abra esta página em outro navegador.' });
+    }
+    botButtons('Gerar de novo', generate);
+  } catch (e) {
+    const code = e && e.code;
+    const msg = code === 'declined' ? 'O salvamento foi cancelado.'
+      : code === 'rate_limited' ? 'Espere um instante e toque de novo.'
+      : code === 'host_unavailable' ? 'Este app não consegue salvar arquivos. Abra esta página no navegador (Chrome, por exemplo) e tente de novo.'
+      : 'Não deu para salvar aqui. Abra esta página no navegador e tente de novo.';
+    showPanel('Arquivo não salvo', [], { err: code !== 'declined', note: msg });
+    botButtons('Tentar de novo', generate);
+  }
+  busy = false;
+}
+
+file.addEventListener('change', () => { takeFile(file.files[0]); file.value = ''; });
+bot.addEventListener('dragover', e => { e.preventDefault(); bot.classList.add('drop'); });
+bot.addEventListener('dragleave', () => bot.classList.remove('drop'));
+bot.addEventListener('drop', e => { e.preventDefault(); bot.classList.remove('drop'); takeFile(e.dataTransfer.files[0]); });
+
+/* the road on the top screen: perspective with red/white kerbs scrolling toward the viewer */
+const svg = $('roadsvg'), HZ = 84, motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawRoad(t) {
+  let g = '';
+  g += '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6fd6"/><stop offset="1" stop-color="#8fc6ff"/></linearGradient></defs>';
+  g += '<rect width="256" height="' + HZ + '" fill="url(#s)"/>';
+  g += '<path d="M0 ' + HZ + 'L30 70 52 78 84 62 120 76 150 66 186 77 214 64 256 74V' + HZ + 'Z" fill="#5a86b8"/>';
+  g += '<rect y="' + HZ + '" width="256" height="' + (192 - HZ) + '" fill="#d8b979"/>';
+  const L = 1.6, N = 24, cyc = Math.floor(t / 650), ph = (t / 650) % 1, cx = 128;
+  const P = z => ({ y: HZ + 108 / z, w: 112 / z });
+  const quad = (n, f, wn, wf, col) => '<path d="M' + (cx - wf) + ' ' + f.y + 'L' + (cx + wf) + ' ' + f.y + 'L' + (cx + wn) + ' ' + n.y + 'L' + (cx - wn) + ' ' + n.y + 'Z" fill="' + col + '"/>';
+  for (let k = N; k >= 0; k--) {
+    const f = P(1 + (k + 1 - ph) * L), n = P(Math.max(.45, 1 + (k - ph) * L));
+    const alt = (k + cyc) % 2 === 0;
+    g += quad(n, f, n.w * 1.14, f.w * 1.14, alt ? '#e3262b' : '#ffffff');
+    g += quad(n, f, n.w, f.w, alt ? '#5f626b' : '#686b74');
+    if (alt) g += quad(n, f, n.w * .035, f.w * .035, '#f4f4f4');
+  }
+  svg.innerHTML = g;
+}
+let raf = 0;
+function loop(t) { drawRoad(t); if (motion && !document.hidden) raf = requestAnimationFrame(loop); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && motion) { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); } });
+drawRoad(0); if (motion) raf = requestAnimationFrame(loop);
+
+botPick(); hidePanel();
+}
+</script>
+</body>
+</html>

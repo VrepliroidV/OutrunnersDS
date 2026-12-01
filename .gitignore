@@ -1,0 +1,20 @@
+# Compilação
+nds/build/
+nds/*.nds
+nds/*.elf
+nds/*.map
+*.o
+*.d
+
+# A ROM do jogo nunca vai para o repositório
+nds/data/*
+!nds/data/.gitkeep
+*.bin
+*.smd
+*.gen
+*.zip
+
+# Saves e estados
+*.sav
+*.dsv
+*.state
