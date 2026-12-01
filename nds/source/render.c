@@ -2084,7 +2084,7 @@ volatile int dbg_mapx[2][8];
    more of the car on the screen. Only for the game's own scene (checked by its signature); anything
    else gets plain colours from its edges. */
 #ifndef NF_SIG
-#define NF_SIG  0x3AECD946u           /* plane B's 11 tile rows x 41 columns of the scene */
+#define NF_SIG  0xED9C408Eu           /* plane B's 11 tile rows x 41 columns of the scene (the card's tiles: only their places) */
 #endif
 #define NF_XV   92                    /* the road's vanishing point: plane x, */
 #define NF_YH   16                    /* and line of the scene */
@@ -2107,6 +2107,8 @@ static u32 nf_sig(u32 bb, int tr)
     for (int r = 0; r < 11; r++)
         for (int c = 0; c < 41; c++) {
             u16 e = pl_ent(bb, tr + r, c);
+            if (e & 0x8000) { h = (h ^ 0x8000u) * 16777619u; continue; }   /* the card (high tiles): only where it is, not
+                                                                             what it shows (the letters entered, the cursor) */
             h = (h ^ (e & 0xF800)) * 16777619u;
             const u32 *q = vr + (e & 0x7FF) * 8;
             for (int k = 0; k < 8; k++) h = (h ^ q[k]) * 16777619u;
@@ -3111,7 +3113,7 @@ static void build_tables_view(int s)
     if (kshow < 0 || kshow > 96) kshow = 0;
     if (kshow > EXT_TOP_R) kshow = EXT_TOP_R;
     static int c_key[2] = {-1, -1}, c_nearest[2], c_found[2], c_repl[2], c_scol[2], c_kmax[2];
-    int key = rb0 | (rowB[1] << 9) | ((hB[0] & 511) << 18) | (rowB[4] & 0x1F) << 27;
+    int key = (rb0 | (rowB[1] << 9) | ((hB[0] & 511) << 18) | (rowB[4] & 0x1F) << 27) ^ (kshow ? strip_top[s] * 40503 : 0);
     if (sky_stale[s] || key != c_key[s]) {
         int nearest = rb0, found = 0;    /* nearest uniform row in either direction */
         for (int n = 0; n < 24; n++) {
@@ -3125,6 +3127,16 @@ static void build_tables_view(int s)
             if (found) scol = b_dominant(nearest, &n1);
             else { int c2 = b_dominant(rowB[4], &n1); if (c2) scol = c2; }
         }
+#ifndef NO_SKYSTRIP
+        if (kshow) {                     /* strip rows shown above the view: the flat sky over them goes on
+                                            from the strip's top row (the sky the game repeats when the
+                                            horizon is low), not from the view's top line (as the scenery
+                                            rises that is the haze under the sky: a pale slab with a band
+                                            of sky under it) */
+            int n2, c2 = b_dominant(strip_top[s], &n2);
+            if (c2 && b_count_visible(strip_top[s], c2, hB[0]) >= 96) scol = c2;
+        }
+#endif
         int kmax = 0;                    /* rows above the view that are pure sky */
         if (b_count_visible(r0, scol, hB[0]) >= 96)
             while (kmax < EXT_TOP_R && b_count_visible(r0 - kmax - 1, scol, hB[0]) >= 122) kmax++;
