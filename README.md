@@ -17,7 +17,7 @@ Este repositório **não tem a ROM do jogo** e nenhum dado tirado dela. Você pr
 
 ## Como jogar
 
-1. Abra o montador no navegador do computador ou do celular: **[Montador OutRunners DS](https://claude.ai/artifact/6MTSzbNf3GnZNgF7WfGLP7)**. Também dá para baixar o `montador.html` deste repositório e abrir no navegador.
+1. Abra o montador no navegador do computador ou do celular: **[Montador OutRunners DS](https://vrepliroidv.github.io/OutrunnersDS/montador.html)**. Também dá para baixar o `montador.html` deste repositório e abrir no navegador.
 2. Escolha a sua ROM. Ela é usada só no seu navegador; nada é enviado.
 3. Baixe o `OutRunners DS.nds` que o montador gera.
 4. Rode no DS ou DSi com um flashcart, ou num emulador de DS (DraStic, melonDS).
@@ -74,4 +74,4 @@ Por causa da licença do YM2612 (a do PicoDrive/MAME), o projeto não pode ser v
 
 **OutRunners DS** is a native Nintendo DS port of OutRunners (Sega Mega Drive / Genesis, SEGA 1994) by Repliroid do Futuro (Gabriel Calmon). Instead of the split screen, each car gets its own DS screen: player 1 on top, the computer's car at the bottom.
 
-The game's ROM is **not included**. Open the [OutRunners DS builder](https://claude.ai/artifact/6MTSzbNf3GnZNgF7WfGLP7) (or this repository's `montador.html`) in a browser and pick your own OutRunners ROM. It is only read locally. The page then gives you the `.nds` to play on a DS/DSi flashcart or in an emulator. To build from source, see "Como compilar" above (BlocksDS + arm-none-eabi-gcc). Third-party components and licences are listed above.
+The game's ROM is **not included**. Open the [OutRunners DS builder](https://vrepliroidv.github.io/OutrunnersDS/montador.html) (or this repository's `montador.html`) in a browser and pick your own OutRunners ROM. It is only read locally. The page then gives you the `.nds` to play on a DS/DSi flashcart or in an emulator. To build from source, see "Como compilar" above (BlocksDS + arm-none-eabi-gcc). Third-party components and licences are listed above.
