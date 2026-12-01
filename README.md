@@ -13,6 +13,17 @@ Cada tela mostra mais da cena no formato do DS, sem esticar a imagem. O código 
 
 Versão atual: **versão de teste 55**. Feito para o DS (também funciona no modo DSi) e para o emulador DraStic.
 
+## Imagens
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/corrida.jpg" alt="Largada" width="190"><br>Largada</td>
+    <td align="center"><img src="docs/cambio.jpg" alt="Escolha do câmbio" width="190"><br>Escolha do câmbio</td>
+    <td align="center"><img src="docs/convite.jpg" alt="Globo e convite" width="190"><br>Globo e convite (modo ORIGINAL)</td>
+    <td align="center"><img src="docs/controles.jpg" alt="Tela de controles" width="190"><br>Controles</td>
+  </tr>
+</table>
+
 ## A ROM não vem junto
 
 Este repositório **não tem a ROM do jogo** e nenhum dado tirado dela. Você precisa da sua própria cópia de OutRunners para Mega Drive (`.bin`, `.md`, `.gen` ou `.smd`, também dentro de `.zip`).
