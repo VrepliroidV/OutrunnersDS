@@ -11,7 +11,7 @@ No Mega Drive o jogo divide a tela entre os dois carros. Aqui cada carro tem a s
 
 Cada tela mostra mais da cena no formato do DS, sem esticar a imagem. O código do próprio jogo roda no DS e a imagem é montada pelo hardware do DS. O som (Z80 + YM2612 + PSG) roda no processador ARM7.
 
-Versão atual: **versão de teste 56**. Feito para o DS (também funciona no modo DSi) e para o emulador DraStic.
+Versão atual: **versão de teste 57**. Feito para o DS (também funciona no modo DSi) e para o emulador DraStic.
 
 ## Imagens
 

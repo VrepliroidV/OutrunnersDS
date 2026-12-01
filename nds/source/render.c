@@ -3198,6 +3198,14 @@ static void build_tables_view(int s)
     int ka = 0;
     if (rowA[0] < 256 && rowA[1] == rowA[0] + 1 && rowA[2] == rowA[0] + 2 && hA[1] == hA[0] && hA[2] == hA[0])
         ka = rowA[0] < EXT_TOP_R ? rowA[0] : EXT_TOP_R;
+#ifndef NO_KA_VIS
+    {   /* only the view's own rows of the plane: the game keeps each view's band of plane A (as of plane
+           B) in rows 112-183 (top view) and 184-255 (bottom view); above them are the other view's rows
+           (in the forest, the top view's tree line and haze: a strip of trees over the bottom view's sky) */
+        int own = rowA[0] - (s ? 184 : 112);
+        if (ka > own) ka = own > 0 ? own : 0;
+    }
+#endif
     for (int d = 0; d < EXT_TOP_R; d++) {
         int k = EXT_TOP_R - d;
         T[d].bg1h = 0; T[d].bg1v = (u16)((transp_row_a - d) & 511);
